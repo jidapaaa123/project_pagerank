@@ -94,25 +94,28 @@ pagerank_scores_tax = pagerank_scores_tax.sort_values(ascending=False)
 pagerank_scores_standard = pagerank_scores_standard.sort_values(ascending=False)
 
 
+def print_results():
+    """I just want to print this normally... but this helps me work with Jupyter Notebook I guess"""
+    print_header("FINISHED_COMPUTING")
+    print(f"Found {len(spider_traps)} spider traps: ")
+    for trap in spider_traps:
+        print(f"\tSize: {len(trap)} out of {len(allChars)} characters")
+        print(trap)
+    print("\nFound ", len(list(dead_ends)), " dead ends: ")
+    for end in dead_ends:
+        print(end)
+    print(f"\nComputed after {SURFER_STEPS} steps, with beta={BETA} ")
+    print("\nFrom Transition Matrix: ")
+    print(adj_matrix)
 
-print_header("FINISHED_COMPUTING")
-print(f"Found {len(spider_traps)} spider traps: ")
-for trap in spider_traps:
-    print(f"\tSize: {len(trap)} out of {len(allChars)} characters")
-    print(trap)
-print("\nFound ", len(list(dead_ends)), " dead ends: ")
-for end in dead_ends:
-    print(end)
-print(f"\nComputed after {SURFER_STEPS} steps, with beta={BETA} ")
-print("\nFrom Transition Matrix: ")
-print(adj_matrix)
+    print_header("FINAL_REPORT:TAXATION")
+    TOP_NUM = 10 # top n important people
+    print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
+    print(pagerank_scores_tax.head(TOP_NUM))
 
-print_header("FINAL_REPORT:TAXATION")
-TOP_NUM = 10 # top n important people
-print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
-print(pagerank_scores_tax.head(TOP_NUM))
+    print_header("FINAL_REPORT:NO_TAXATION")
+    TOP_NUM = 10 # top n important people
+    print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
+    print(pagerank_scores_standard.head(TOP_NUM))
 
-print_header("FINAL_REPORT:NO_TAXATION")
-TOP_NUM = 10 # top n important people
-print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
-print(pagerank_scores_standard.head(TOP_NUM))
+print_results()
