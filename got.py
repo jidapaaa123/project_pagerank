@@ -3,6 +3,10 @@ import pandas as pd
 from collections import defaultdict
 import numpy as np
 
+from myfuncs import print_header
+from myfuncs import pagerank_taxation
+from myfuncs import pagerank_standard
+
 os.system('cls')
 df = pd.read_csv("./GameOfThrones1.csv")
 df = df[['Source', 'Target', 'weight']] # select only relevant columns
@@ -15,7 +19,7 @@ df = df[['Source', 'Target', 'weight']] # select only relevant columns
 targets = defaultdict(list)
 allChars = []
 
-for i, series in df.head().iterrows():
+for i, series in df.iterrows():
     source = series['Source']
     target = series['Target']
     weight = series['weight']
@@ -73,25 +77,42 @@ for scc in nx.strongly_connected_components(G):
         spider_traps.append(scc)     # ALL outgoing arrows are WITHIN the scc
 
 
-# TAXATION TIME
+# Computing... with and without taxation!
 BETA = 0.80
 SURFER_STEPS = 500
 
-transition_matrix = np.array(adj_matrix)
-n = len(allChars)
-v = np.full(n, 1/n)
-e = np.full(n, 1)
+print_header("COMPUTING")
+v_tax = pagerank_taxation(steps=SURFER_STEPS, beta=BETA, adj_matrix=adj_matrix)
+v_standard = pagerank_standard(steps=SURFER_STEPS, adj_matrix=adj_matrix)
 
-for i in range(SURFER_STEPS):
-    v = BETA*np.matmul(transition_matrix, v) + e*(1-BETA)/n
-    print("[ "+ " ".join(f"{x:8.6f}" for x in v) + " ]")
+# map the score to each column header
+pagerank_scores_tax = pd.Series(v_tax, index=adj_matrix.columns)
+pagerank_scores_standard = pd.Series(v_standard, index=adj_matrix.columns)
 
-import shutil
-width = shutil.get_terminal_size().columns
-empty_space = width - len("REPORT")
-empty_space_per_side = int(np.floor(empty_space / 2))
-print('='*empty_space_per_side + "REPORT" + '='*empty_space_per_side)
-print(f"Found {len(spider_traps)} spider traps")
-print("Found ", len(list(dead_ends)), " dead ends")
-print(f"Computed after {SURFER_STEPS} steps, with beta={BETA} ")
-print("[ "+ " ".join(f"{x:8.6f}" for x in v) + " ]")
+# sort it from largest to smallest
+pagerank_scores_tax = pagerank_scores_tax.sort_values(ascending=False)
+pagerank_scores_standard = pagerank_scores_standard.sort_values(ascending=False)
+
+
+
+print_header("FINISHED_COMPUTING")
+print(f"Found {len(spider_traps)} spider traps: ")
+for trap in spider_traps:
+    print(f"\tSize: {len(trap)} out of {len(allChars)} characters")
+    print(trap)
+print("\nFound ", len(list(dead_ends)), " dead ends: ")
+for end in dead_ends:
+    print(end)
+print(f"\nComputed after {SURFER_STEPS} steps, with beta={BETA} ")
+print("\nFrom Transition Matrix: ")
+print(adj_matrix)
+
+print_header("FINAL_REPORT:TAXATION")
+TOP_NUM = 10 # top n important people
+print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
+print(pagerank_scores_tax.head(TOP_NUM))
+
+print_header("FINAL_REPORT:NO_TAXATION")
+TOP_NUM = 10 # top n important people
+print(f"The {TOP_NUM} most important characters by this metric are, in order: ")
+print(pagerank_scores_standard.head(TOP_NUM))
