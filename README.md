@@ -8,7 +8,7 @@ If data were to change, updates must be made
 # Using this repo
 Just run got.py. The output should be formatted nicely. I ended up doing PageRank with AND without taxation (see below on why). The results are slightly different  
 
-I also have 1 .ipynb (Jupyter Notebook) file. It just calls the print_results() function in got.py (so same output, basically)  
+I also have 1 .ipynb (Jupyter Notebook) file that's more like a report and step-by-step style    
 
 # Using PageRank to determine the most important character  
 1) Treat each character like a "site"  
